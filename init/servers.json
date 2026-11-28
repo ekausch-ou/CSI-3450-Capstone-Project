@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "College Scorecard",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "college_scorecard",
+      "Username": "postgres",
+      "SSLMode": "prefer"
+    }
+  }
+}
