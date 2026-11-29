@@ -67,6 +67,8 @@ def read_source(files):
         "DEBT_MDN",
         "GRAD_DEBT_MDN",
     ]
+    print("Raw earnings values before conversion:")
+    print(df[["MD_EARN_WNE_P6", "MD_EARN_WNE_P8", "MD_EARN_WNE_P10"]].head(10))
     for c in int_cols:
         raw[c] = pd.to_numeric(raw[c], errors="coerce").round().astype("Int64")
     for c in num_cols:
@@ -307,8 +309,8 @@ def _load_debt(cur, raw, valid_inst, year_ids):
 # ======================================================================
 def _truncate(cur): #Clear Tables
     cur.execute("""TRUNCATE debt_outcome, earnings_outcome, student_cohort, completion_record,
-                   tuition_record, enrollment, institution, academic_year
-                   RESTART IDENTITY CASCADE""")
+                tuition_record, enrollment, institution, academic_year
+                RESTART IDENTITY CASCADE""")
 
 
 def import_scorecard(paths, truncate=False):
@@ -323,6 +325,15 @@ def import_scorecard(paths, truncate=False):
             raise ImportProblem(f"Invalid Scorecard file: {file.name}")
 
     raw = read_source(files)
+    earnings_cols = list(EARNINGS_PERIODS)
+
+    print("Earnings columns expected:", earnings_cols)
+    print("Earnings columns in SOURCE_COLS:", [c for c in earnings_cols if c in SOURCE_COLS])
+    print("Earnings non-null counts:")
+    print(raw[earnings_cols].notna().sum())
+    print("Sample earnings values:")
+    print(raw[earnings_cols].head(10))
+
     conn = connect()
 
     try:
