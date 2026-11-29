@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Database Console{% endblock %}
+
+{% block styles %}
+<style>
+    .database-frame {
+        display: block;
+        width: 100%;
+        height: min(65vh, 900px);
+        min-height: 540px;
+        border: 0;
+        background: #fff;
+    }
+
+    @media (max-width: 575.98px) {
+        .database-frame {
+            height: 68vh;
+            min-height: 480px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="card shadow-sm rounded-4 overflow-hidden mb-5" aria-labelledby="pgadmin-heading">
+    <div class="card-header bg-body d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 py-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1" id="pgadmin-heading">pgAdmin</h2>
+            <span class="text-body-secondary small">Sign-in credentials</span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-3 gap-xl-4">
+            <div>
+                <div class="small text-body-secondary">pgAdmin email</div>
+                <code>{{ pgadmin_email }}</code>
+            </div>
+            <div>
+                <div class="small text-body-secondary">pgAdmin password</div>
+                <code>{{ pgadmin_password }}</code>
+            </div>
+            <div>
+                <div class="small text-body-secondary">PostgreSQL user</div>
+                <code>{{ postgres_user }}</code>
+            </div>
+            <div>
+                <div class="small text-body-secondary">PostgreSQL password</div>
+                <code>{{ postgres_password }}</code>
+            </div>
+        </div>
+    </div>
+
+    <iframe
+        class="database-frame"
+        src="{{ pgadmin_host }}"
+        title="pgAdmin database console">
+    </iframe>
+</section>
+
+{% endblock %}

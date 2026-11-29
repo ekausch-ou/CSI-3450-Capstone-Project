@@ -1,21 +1,38 @@
-
+import os
 import tempfile
 import import_states
 import importer
 
 from pathlib import Path
-from flask import Flask, render_template, request
+from flask import Flask, flash, redirect, render_template, request, url_for
 from werkzeug.utils import secure_filename
 
 from const import DB_CONFIG
 
+
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024**3
+app.config["SECRET_KEY"] = 'os.environ["SECRET_KEY"]'
+
+PGADMIN_HOST = os.getenv("PGADMIN_HOST", "https://pgadmin.erickausch.com")
 
 # --------------------------------------------------
 # PAGE ROUTES
 # --------------------------------------------------
-def render_home(result=None):
+
+@app.get("/database")
+def database():
+    return render_template(
+        "database.html",
+        pgadmin_host= PGADMIN_HOST,
+        pgadmin_email="admin@example.com",
+        pgadmin_password=DB_CONFIG["password"],
+        postgres_user=DB_CONFIG["user"],
+        postgres_password=DB_CONFIG["password"]
+    )
+
+@app.get("/importer")
+def importer_page():
     counts = importer.table_counts()
 
     db_label = (
@@ -24,16 +41,13 @@ def render_home(result=None):
     )
 
     return render_template(
-        "index.html",
+        "importer.html",
         counts=counts,
-        result=result,
         db_label=db_label
     )
 
-@app.get("/")
-def index():
-    return render_home()
 
+@app.get("/")
 @app.get("/dashboard")
 def dashboard():
     return render_template("dashboard.html")
@@ -41,10 +55,23 @@ def dashboard():
 
 @app.get("/schema")
 def schema():
-    path = Path(__file__).resolve().parent.parent / "init" / "tables.sql"
-    sql = path.read_text(encoding="utf-8")
+    init_directory = Path(__file__).resolve().parent.parent / "init"
+    filenames = ["01_tables.sql", "02_indexes.sql"]
+    sql_files = []
 
-    return render_template("schema.html", sql=sql)
+    for filename in filenames:
+        path = init_directory / filename
+        if path.is_file():
+            sql_files.append({
+                "name": filename,
+                "content": path.read_text(encoding="utf-8")
+            })
+
+    selected_file = request.args.get("s", "")
+    if selected_file not in {file["name"] for file in sql_files}:
+        selected_file = ""
+
+    return render_template("schema.html", sql_files=sql_files, selected_file=selected_file)
 
 
 @app.get("/code")
@@ -65,7 +92,11 @@ def code():
             "content": path.read_text(encoding="utf-8")
         })
 
-    return render_template("code.html", code_files=code_files)
+    selected_file = request.args.get("s", "")
+    if selected_file not in {file["name"] for file in code_files}:
+        selected_file = ""
+
+    return render_template("code.html", code_files=code_files, selected_file=selected_file)
 
 
 # --------------------------------------------------
@@ -78,7 +109,8 @@ def import_data():
     truncate = request.form.get("truncate") == "on"
 
     if not files:
-        raise importer.ImportProblem("Select at least one file.")
+        flash("Select at least one file.", "warning")
+        return redirect(url_for("importer_page"))
 
     with tempfile.TemporaryDirectory() as temp_folder:
         paths = []
@@ -92,10 +124,8 @@ def import_data():
 
         importer.import_scorecard(paths=paths, truncate=truncate)
 
-    return render_home({
-        "ok": True,
-        "title": "Import complete."
-    })
+    flash("Import complete.", "success")
+    return redirect(url_for("importer_page"), code=303)
 
 
 # --------------------------------------------------
@@ -104,4 +134,4 @@ def import_data():
 
 if __name__ == "__main__":
     import_states.import_states() #run the initial import of the states
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)

@@ -7,21 +7,32 @@
 
 <style>
     .code-viewer {
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .code-viewer .tab-content {
+        width: 100%;
+        max-width: 100%;
         overflow: hidden;
     }
 
     .code-viewer pre {
         margin: 0;
-        max-height: 75vh;
+        max-height: 65vh;
         overflow: auto;
-        font-size: 0.875rem;
-        line-height: 1.6;
+        font-size: clamp(0.7rem, 0.85vw, 0.875rem);
+        line-height: 1.5;
+        white-space: pre;
     }
 
     .code-viewer code {
+        display: block;
+        width: max-content;
+        min-width: 100%;
         font-family: Consolas, Monaco, 'Courier New', monospace;
     }
-
     .code-header,
     .code-tabs {
         background-color: #212529;
@@ -78,14 +89,14 @@
             {% for file in code_files %}
             <li class="nav-item" role="presentation">
                 <button
-                    class="nav-link {% if loop.first %}active{% endif %}"
+                    class="nav-link {% if (selected_file and file.name == selected_file) or (not selected_file and loop.first) %}active{% endif %}"
                     id="code-tab-{{ loop.index }}"
                     data-bs-toggle="tab"
                     data-bs-target="#code-content-{{ loop.index }}"
                     type="button"
                     role="tab"
                     aria-controls="code-content-{{ loop.index }}"
-                    aria-selected="{{ 'true' if loop.first else 'false' }}">
+                    aria-selected="{{ 'true' if (selected_file and file.name == selected_file) or (not selected_file and loop.first) else 'false' }}">
                     {{ file.name }}
                 </button>
             </li>
@@ -104,7 +115,7 @@
 
         {% for file in code_files %}
         <div
-            class="tab-pane fade {% if loop.first %}show active{% endif %}"
+            class="tab-pane fade {% if (selected_file and file.name == selected_file) or (not selected_file and loop.first) %}show active{% endif %}"
             id="code-content-{{ loop.index }}"
             role="tabpanel"
             aria-labelledby="code-tab-{{ loop.index }}"

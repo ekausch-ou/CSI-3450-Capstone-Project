@@ -6,28 +6,50 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
 
 <style>
-    .schema-code {
-        border-radius: 0.5rem;
+    .schema-viewer {
+        width: 100%;
+        max-width: 100%;
         overflow: hidden;
     }
 
-    .schema-code pre {
-        margin: 0;
-        max-height: 75vh;
-        overflow: auto;
-        font-size: 0.875rem;
-        line-height: 1.6;
+    .schema-viewer .tab-content {
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
     }
 
-    .schema-code code {
+    .schema-viewer pre {
+        margin: 0;
+        max-height: 65vh;
+        overflow: auto;
+        font-size: clamp(0.7rem, 0.85vw, 0.875rem);
+        line-height: 1.5;
+        white-space: pre;
+    }
+
+    .schema-viewer code {
+        display: block;
+        width: max-content;
+        min-width: 100%;
         font-family: Consolas, Monaco, monospace;
     }
 
-    .schema-header {
+    .schema-tabs {
         background-color: #212529;
-        color: #adb5bd;
-        padding: 0.65rem 1rem;
+        padding: 0.5rem 1rem 0;
+    }
+
+    .schema-tabs .nav-link {
+        background-color: #adb5bd;
+        color: #212529;
         font-size: 0.8rem;
+    }
+
+    .schema-tabs .nav-link.active {
+        color: #adb5bd;
+        border-color: #212529;
+        border-bottom: 0;
+        background-color: #212529;
     }
 </style>
 {% endblock %}
@@ -44,18 +66,56 @@
 <div class="alert alert-danger">
     Unable to load database schema: {{ error }}
 </div>
-{% elif sql %}
-<div class="card shadow-sm rounded-4 overflow-hidden">
 
-    <div class="schema-header d-flex justify-content-between">
-        <span>tables.sql</span>
-        <span>PostgreSQL</span>
+{% elif sql_files %}
+<div class="card shadow-sm rounded-4 schema-viewer">
+
+    <div class="schema-tabs d-flex justify-content-between align-items-end ps-0 pe-3 pt-0">
+        <ul class="nav nav-tabs border-bottom-0"
+            id="schemaTabs"
+            role="tablist">
+
+            {% for file in sql_files %}
+            <li class="nav-item" role="presentation">
+                <button
+                    class="nav-link {% if (selected_file and file.name == selected_file) or (not selected_file and loop.first) %}active{% endif %}"
+                    id="schema-tab-{{ loop.index }}"
+                    data-bs-toggle="tab"
+                    data-bs-target="#schema-content-{{ loop.index }}"
+                    type="button"
+                    role="tab"
+                    aria-controls="schema-content-{{ loop.index }}"
+                    aria-selected="{{ 'true' if (selected_file and file.name == selected_file) or (not selected_file and loop.first) else 'false' }}">
+                    {{ file.name }}
+                </button>
+            </li>
+            {% endfor %}
+
+        </ul>
+
+        <span class="text-secondary small pb-2">PostgreSQL</span>
     </div>
 
-    <div class="schema-code">
-        <pre><code class="language-sql">{{ sql }}</code></pre>
+    <div class="tab-content">
+        {% for file in sql_files %}
+        <div
+            class="tab-pane fade {% if (selected_file and file.name == selected_file) or (not selected_file and loop.first) %}show active{% endif %}"
+            id="schema-content-{{ loop.index }}"
+            role="tabpanel"
+            aria-labelledby="schema-tab-{{ loop.index }}"
+            tabindex="0">
+
+            <pre><code class="language-sql">{{ file.content }}</code></pre>
+
+        </div>
+        {% endfor %}
     </div>
 
+</div>
+
+{% else %}
+<div class="alert alert-warning">
+    No SQL files found.
 </div>
 {% endif %}
 

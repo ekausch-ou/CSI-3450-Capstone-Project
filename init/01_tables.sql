@@ -1,16 +1,16 @@
 -- ============================================================
 --                      DATABASE SCHEMA
-
+--
 -- STATE:              StateID (PK), StateName, StateCode
 -- INSTITUTION:        InstitutionID (PK), Name, ControlType, StateID (FK)
 -- ACADEMIC_YEAR:      YearID (PK), StartYear, EndYear
 -- ENROLLMENT:         InstitutionID (PK, FK), YearID (PK, FK), EnrollmentCount
 -- TUITION_RECORD:     InstitutionID (PK, FK), YearID (PK, FK), ResidencyCategory (PK), TuitionAmount
 -- COMPLETION_RECORD:  InstitutionID (PK, FK), YearID (PK, FK), CohortDefinition (PK), CompletionRate
--- STUDENT_COHORT:     CohortID (PK), InstitutionID (FK), CohortDefinition, reporting_year_id (FK)
+-- STUDENT_COHORT:     CohortID (PK), InstitutionID (FK), ReportingYearID (FK), CohortDefinition
 -- EARNINGS_OUTCOME:   CohortID (PK, FK), MeasurementPeriod (PK), MedianEarnings
--- DEBT_OUTCOME:       CohortID (PK, FK), MedianDebt
-
+-- DEBT_OUTCOME:       InstitutionID (PK, FK), YearID (PK, FK), MedianDebt
+--
 -- ============================================================
 
 
@@ -133,7 +133,7 @@ CREATE TABLE earnings_outcome (
     ),
 
     CONSTRAINT chk_earnings_period
-        CHECK (measurement_period IN (6, 8, 10)),
+        CHECK (measurement_period IN (6, 7, 8, 9, 10, 11)),
 
     CONSTRAINT chk_median_earnings
         CHECK (median_earnings >= 0)

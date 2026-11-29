@@ -17,13 +17,13 @@
     </style>
 </head>
 
-<body class="bg-body-tertiary">
+<body class="bg-body-tertiary d-flex flex-column min-vh-100">
 
     <!-- Navigation -->
     <header class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top">
         <nav class="container-fluid px-4">
 
-            <a class="navbar-brand fw-semibold" href="{{ url_for('index') }}">
+            <a class="navbar-brand fw-semibold" href="{{ url_for('dashboard') }}">
                 CSI-3450 Capstone Project
             </a>
 
@@ -40,28 +40,28 @@
 
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
-                           href="{{ url_for('index') }}">
-                            Importer
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
-                           href="{{ url_for('dashboard') }}">
+                        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
                             Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'schema' %}active{% endif %}"
-                        href="{{ url_for('schema') }}">
+                        <a class="nav-link {% if request.endpoint == 'importer_page' %}active{% endif %}" href="{{ url_for('importer_page') }}">
+                            Importer
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'schema' %}active{% endif %}" href="{{ url_for('schema') }}">
                             Database Schema
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'code' %}active{% endif %}"
-                        href="{{ url_for('code') }}">
+                        <a class="nav-link {% if request.endpoint == 'code' %}active{% endif %}" href="{{ url_for('code') }}">
                             Import Scripts
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'database' %}active{% endif %}" href="{{ url_for('database') }}">
+                            Database
                         </a>
                     </li>
                 </ul>
@@ -76,7 +76,7 @@
 
     <!-- Page content -->
     {% block page %}
-    <main class="container py-4">
+    <main class="container py-4 flex-grow-1">
         {% block content %}{% endblock %}
     </main>
     {% endblock %}
@@ -85,5 +85,11 @@
 
     {% block scripts %}{% endblock %}
 
+    <footer class="bg-primary text-white-50 py-3 fixed-bottom">
+        <div class="container text-center small">
+            <div class="fw-semibold text-white mb-1">Group B</div>
+            <div>Eric Kausch · Renee Murray · Nicholas Perron</div>
+        </div>
+    </footer>
 </body>
 </html>

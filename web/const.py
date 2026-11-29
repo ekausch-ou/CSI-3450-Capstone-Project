@@ -27,8 +27,11 @@ SOURCE_COLS = [
     "C150_4",
     "C150_L4",
     "MD_EARN_WNE_P6",
+    "MD_EARN_WNE_P7",
     "MD_EARN_WNE_P8",
+    "MD_EARN_WNE_P9",
     "MD_EARN_WNE_P10",
+    "MD_EARN_WNE_P11",
     "DEBT_MDN",
     "GRAD_DEBT_MDN",
 ]
@@ -49,8 +52,11 @@ CONTROL_MAP = {
 
 EARNINGS_PERIODS = {
     "MD_EARN_WNE_P6": 6,
+    "MD_EARN_WNE_P7": 7,
     "MD_EARN_WNE_P8": 8,
+    "MD_EARN_WNE_P9": 9,
     "MD_EARN_WNE_P10": 10,
+    "MD_EARN_WNE_P11": 11,
 }
 
 DEBT_COLUMNS = {

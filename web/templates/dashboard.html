@@ -1,13 +1,310 @@
-
 {% extends "base.html" %}
+
+{% block title %}Project Deliverables{% endblock %}
+
 {% block content %}
 
 <div class="card shadow-sm rounded-4 mb-4">
     <div class="card-body">
-        <h1 class="h3 fw-bold mb-2">College Scorecard Dashboard</h1>
+        <h1 class="h3 fw-bold mb-2">Project Deliverables</h1>
         <p class="text-body-secondary mb-0">
-            Explore institutional performance and student outcomes.
+            Implementation details for our College Scorecard database project.
         </p>
+    </div>
+</div>
+
+<div class="row g-3 pb-5">
+    
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">ER Diagram</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">Temporal Relationships</h2>
+                </div>
+                <p class="text-muted mb-3">
+                    The database tracks institutional data by academic year, allowing changes over time. For example, an institution's enrollment can be recorded for 2023-24 to compare yearly enrollment trends. i.e. ENROLLMENT: InstitutionID, YearID, EnrollmentCount
+                </p>
+                <a class="btn btn-sm btn-outline-primary mt-3" href="{{ url_for('schema', s='01_tables.sql') }}">
+                    View Schema
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-2">Composite Keys</h2>
+                <p class="text-muted mb-3">Several tables use multiple columns to identify a record.</p>
+
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Enrollment</span>
+                        <span class="text-muted"> · institution_id, year_id</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Tuition record</span>
+                        <span class="text-muted"> · institution_id, year_id, residency_category</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Completion record</span>
+                        <span class="text-muted"> · institution_id, year_id, cohort_definition</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Earnings outcome</span>
+                        <span class="text-muted"> · cohort_id, measurement_period</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Debt outcome</span>
+                        <span class="text-muted"> · institution_id, year_id</span>
+                    </div>
+                </div>
+
+                <a class="btn btn-sm btn-outline-primary mt-3" href="{{ url_for('schema', s='01_tables.sql') }}">
+                    View Schema
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">Data Validation Constraints</h2>
+                </div>
+                <p class="text-muted mb-3">
+                    The database enforces data integrity through NOT NULL, UNIQUE, FOREIGN KEY, and CHECK constraints.
+                </p>
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">CHECK constraints</span>
+                        <span class="text-muted"> · Restrict enrollment_count and tuition_amount to non-negative values and completion_rate to a range between 0 and 1.</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">NOT NULL constraints</span>
+                        <span class="text-muted"> · Require essential fields such as institution name, control type, and academic year values.</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">UNIQUE constraints</span>
+                        <span class="text-muted"> · Prevent duplicate state codes and duplicate academic-year ranges.</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">FOREIGN KEY constraints</span>
+                        <span class="text-muted"> · Ensure enrollment and tuition records reference existing institutions and academic years.</span>
+                    </div>
+                </div>
+
+                <a class="btn btn-sm btn-outline-primary mt-3" href="{{ url_for('schema', s='01_tables.sql') }}">
+                    View Schema
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-2">Normalized Schema</h2>
+            
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">First Normal Form (1NF)</span>
+                        <span class="text-muted"> · Uses columns with no repeating groups, each row is unique, and only one value per row, i.e. ENROLLMENT stores enrollment_count as a single value for each Instution and Academic Year</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Second Normal Form (2NF)</span>
+                        <span class="text-muted"> · Tables with composite keys eliminate partial dependencies. i.e. TUITION_RECORD uses a composite primary key (institution_id, year_id, residency_category),</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Third Normal Form (3NF)</span>
+                        <span class="text-muted"> · Non-key attributes are directly referenced though Foreign Keys, i.e. INSTITUTION relies on state_id not plain text values.</span>
+                    </div>
+                </div>
+
+                <a class="btn btn-sm btn-outline-primary mt-3" href="{{ url_for('schema', s='01_tables.sql') }}">
+                    View Schema
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">Institutional Measures vs. Cohort Outcomes</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-2">Missing or Suppressed Values</h2>
+
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Standardized missing values</span>
+                        <span class="text-muted">
+                            · NA_VALUES maps suppressed or unavailable values, such as PrivacySuppressed, PS, and blank fields, to a consistent format for import.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Incomplete reporting periods</span>
+                        <span class="text-muted">
+                            · i.e. 2021–22 dataset contains no relevant data for the COHORT and OUTCOME tables. These missing sections are accounted for during import.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('code', s='const.py') }}">
+                        View Constants
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('importer_page') }}">
+                        View Importer
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">Import Scripts</h2>
+                </div>
+                <p class="text-muted mb-3">The import scripts are broken into a few main sections.</p>
+               
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">import_states.py</span>
+                        <span class="text-muted">
+                            · An initial population of the STATES table with all the state names and codes, runs once on initialization.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">importer.py</span>
+                        <span class="text-muted">
+                            · A general file processing function, a function for each inidividual table population, and some helper functions for the flask app to connect.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Importer Page</span>
+                        <span class="text-muted">
+                            · A web UI to select importing files and view the current record populations, the availible data files are presented with their records for each table as some are missing key required data sets.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('code', s='importer.py') }}">
+                        View Import Scripts
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('importer_page') }}">
+                        View Importer
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">Data Dictionary</h2>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Source columns</span>
+                        <span class="text-muted"> · SOURCE_COLS identifies the CSV fields imported from the raw data.</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Data mappings</span>
+                        <span class="text-muted"> · CONTROL_MAP converts numeric institution classifications into readable categories, i.e. 1: Public and 2: Private nonprofit.</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Reporting definitions</span>
+                        <span class="text-muted"> · EARNINGS_PERIODS, DEBT_COLUMNS, and COMPLETION_DEFS define how earnings, debt, and graduation measures are interpreted and imported.</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Reference data</span>
+                        <span class="text-muted"> · STATES provides state names and codes, while TABLES defines the database tables used during imports.</span>
+                    </div>
+                </div>
+
+                <a class="btn btn-sm btn-outline-primary mt-3" href="{{ url_for('code', s='const.py') }}">
+                    View Constants
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">SQL Queries</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">Institutional Comparison Views</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 mb-5">
+        <div class="card shadow-sm rounded-4 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-start align-items-start gap-3">
+                    <h2 class="h5 fw-bold mb-2">Indexes</h2>
+                </div>
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Institution indexes</span>
+                        <span class="text-muted"> · idx_institution_name speeds up institution name searches, while idx_institution_state improves filtering by state.</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Reporting year indexes</span>
+                        <span class="text-muted"> · idx_enrollment_year, idx_tuition_year, and idx_completion_year improve queries that filter records by academic year.</span>
+                    </div>
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Cohort and debt indexes</span>
+                        <span class="text-muted"> · idx_student_cohort_year and idx_debt_year improve searches and comparisons across reporting years.</span>
+                    </div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary mt-3" href="{{ url_for('schema', s='02_indexes.sql') }}">
+                    View Indexes
+                </a>
+            </div>
+        </div>
     </div>
 </div>
 
