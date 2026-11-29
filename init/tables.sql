@@ -3,15 +3,15 @@
 
 -- Project 5 — College Performance and Student Outcomes Database
 
--- INSTITUTION:        InstitutionID (PK), Name, ControlType, StateID (FK)
 -- STATE:              StateID (PK), StateName, StateCode
+-- INSTITUTION:        InstitutionID (PK), Name, ControlType, StateID (FK)
 -- ACADEMIC_YEAR:      YearID (PK), StartYear, EndYear
--- ENROLLMENT:         InstitutionID (FK), YearID (FK), EnrollmentCount
--- TUITION_RECORD:     InstitutionID (FK), YearID (FK), TuitionAmount, ResidencyCategory
--- COMPLETION_RECORD:  InstitutionID (FK), YearID (FK), CompletionRate, CohortDefinition
--- EARNINGS_OUTCOME:   InstitutionID (FK), CohortID (FK), MeasurementPeriod, MedianEarnings
--- DEBT_OUTCOME:       InstitutionID (FK), CohortID (FK), MedianDebt
--- STUDENT_COHORT:     CohortID (PK), InstitutionID (FK), CohortDefinition, EntryYear
+-- ENROLLMENT:         InstitutionID (PK, FK), YearID (PK, FK), EnrollmentCount
+-- TUITION_RECORD:     InstitutionID (PK, FK), YearID (PK, FK), ResidencyCategory (PK), TuitionAmount
+-- COMPLETION_RECORD:  InstitutionID (PK, FK), YearID (PK, FK), CohortDefinition (PK), CompletionRate
+-- STUDENT_COHORT:     CohortID (PK), InstitutionID (FK), CohortDefinition, EntryYearID (FK)
+-- EARNINGS_OUTCOME:   CohortID (PK, FK), MeasurementPeriod (PK), MedianEarnings
+-- DEBT_OUTCOME:       CohortID (PK, FK), MedianDebt
 
 -- ==========================================
 
@@ -57,8 +57,8 @@ CREATE TABLE academic_year (
 
 -- ENROLLMENT
 CREATE TABLE enrollment (
-    institution_id INTEGER REFERENCES institution(institution_id),
-    year_id INTEGER REFERENCES academic_year(year_id),
+    institution_id INTEGER NOT NULL REFERENCES institution(institution_id),
+    year_id INTEGER NOT NULL REFERENCES academic_year(year_id),
     enrollment_count INTEGER,
 
     PRIMARY KEY (institution_id, year_id),
@@ -69,8 +69,8 @@ CREATE TABLE enrollment (
 
 -- TUITION_RECORD
 CREATE TABLE tuition_record (
-    institution_id INTEGER REFERENCES institution(institution_id),
-    year_id INTEGER REFERENCES academic_year(year_id),
+    institution_id INTEGER NOT NULL REFERENCES institution(institution_id),
+    year_id INTEGER NOT NULL REFERENCES academic_year(year_id),
     residency_category VARCHAR(30) NOT NULL,
 
     tuition_amount NUMERIC(12,2),
@@ -94,11 +94,11 @@ CREATE TABLE tuition_record (
 
 -- COMPLETION_RECORD
 CREATE TABLE completion_record (
-    institution_id INTEGER REFERENCES institution(institution_id),
-    year_id INTEGER REFERENCES academic_year(year_id),
+    institution_id INTEGER NOT NULL REFERENCES institution(institution_id),
+    year_id INTEGER NOT NULL REFERENCES academic_year(year_id),
     cohort_definition VARCHAR(255) NOT NULL,
 
-    completion_rate NUMERIC(5,4),
+    completion_rate NUMERIC(5,4) NOT NULL,
 
     PRIMARY KEY (
         institution_id,
@@ -114,32 +114,23 @@ CREATE TABLE completion_record (
 CREATE TABLE student_cohort (
     cohort_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    institution_id INTEGER NOT NULL
-        REFERENCES institution(institution_id),
-
+    institution_id INTEGER NOT NULL REFERENCES institution(institution_id),
     cohort_definition VARCHAR(255) NOT NULL,
-    entry_year INTEGER NOT NULL,
+    entry_year_id INTEGER NOT NULL REFERENCES academic_year(year_id)
 
-    CONSTRAINT uq_cohort_institution
-        UNIQUE (institution_id, cohort_id)
 );
 
 -- EARNINGS_OUTCOME
 CREATE TABLE earnings_outcome (
-    institution_id INTEGER NOT NULL,
-    cohort_id INTEGER NOT NULL,
-
+    cohort_id INTEGER NOT NULL REFERENCES student_cohort(cohort_id),
     measurement_period INTEGER NOT NULL,
+
     median_earnings NUMERIC(12,2),
 
     PRIMARY KEY (
-        institution_id,
         cohort_id,
         measurement_period
     ),
-
-    FOREIGN KEY (institution_id, cohort_id)
-        REFERENCES student_cohort(institution_id, cohort_id),
 
     CONSTRAINT chk_earnings_period
         CHECK (measurement_period > 0),
@@ -150,14 +141,8 @@ CREATE TABLE earnings_outcome (
 
 -- DEBT_OUTCOME
 CREATE TABLE debt_outcome (
-    institution_id INTEGER NOT NULL,
-    cohort_id INTEGER NOT NULL,
+    cohort_id INTEGER PRIMARY KEY REFERENCES student_cohort(cohort_id),
     median_debt NUMERIC(12,2),
-
-    PRIMARY KEY (institution_id, cohort_id),
-
-    FOREIGN KEY (institution_id, cohort_id)
-        REFERENCES student_cohort(institution_id, cohort_id),
 
     CONSTRAINT chk_median_debt
         CHECK (median_debt IS NULL OR median_debt >= 0)
