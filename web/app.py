@@ -1,6 +1,5 @@
 import os
 import tempfile
-import import_states
 import importer
 
 from pathlib import Path
@@ -15,6 +14,15 @@ app.config["MAX_CONTENT_LENGTH"] = 4 * 1024**3
 app.config["SECRET_KEY"] = 'os.environ["SECRET_KEY"]'
 
 PGADMIN_HOST = os.getenv("PGADMIN_HOST", "https://pgadmin.erickausch.com")
+
+@app.context_processor
+def inject_db_label():
+    return {
+        "db_label": (
+            f"{DB_CONFIG.get('host')}:{DB_CONFIG.get('port')} "
+            f"/ {DB_CONFIG.get('dbname')}"
+        )
+    }
 
 # --------------------------------------------------
 # PAGE ROUTES
@@ -42,9 +50,8 @@ def importer_page():
 
     return render_template(
         "importer.html",
-        counts=counts,
-        db_label=db_label
-    )
+        counts=counts
+        )
 
 
 @app.get("/")
@@ -133,5 +140,4 @@ def import_data():
 # --------------------------------------------------
 
 if __name__ == "__main__":
-    import_states.import_states() #run the initial import of the states
     app.run(host="0.0.0.0", port=5000, debug=False)

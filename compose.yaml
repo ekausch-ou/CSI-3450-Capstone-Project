@@ -18,6 +18,19 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  
+  app:
+    build: .
+    container_name: college-scorecard-app
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: your_secret_key_here
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: pgadmin

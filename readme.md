@@ -32,6 +32,10 @@ Login credentials:
 
 The PostgreSQL server is automatically registered as **College Scorecard**, password is the same.
 
+### 4. Access the Flask app
+
+Open [http://localhost:5000](http://localhost:5000).
+
 ## Database Overview
 
 The database consists of the following relational tables:
