@@ -1,7 +1,5 @@
-
--- ==========================================
-
--- Project 5 — College Performance and Student Outcomes Database
+-- ============================================================
+--                      DATABASE SCHEMA
 
 -- STATE:              StateID (PK), StateName, StateCode
 -- INSTITUTION:        InstitutionID (PK), Name, ControlType, StateID (FK)
@@ -9,15 +7,11 @@
 -- ENROLLMENT:         InstitutionID (PK, FK), YearID (PK, FK), EnrollmentCount
 -- TUITION_RECORD:     InstitutionID (PK, FK), YearID (PK, FK), ResidencyCategory (PK), TuitionAmount
 -- COMPLETION_RECORD:  InstitutionID (PK, FK), YearID (PK, FK), CohortDefinition (PK), CompletionRate
--- STUDENT_COHORT:     CohortID (PK), InstitutionID (FK), CohortDefinition, EntryYearID (FK)
+-- STUDENT_COHORT:     CohortID (PK), InstitutionID (FK), CohortDefinition, reporting_year_id (FK)
 -- EARNINGS_OUTCOME:   CohortID (PK, FK), MeasurementPeriod (PK), MedianEarnings
 -- DEBT_OUTCOME:       CohortID (PK, FK), MedianDebt
 
--- ==========================================
-
--- Database Schema
-
--- ==========================================
+-- ============================================================
 
 
 -- STATE
@@ -113,19 +107,25 @@ CREATE TABLE completion_record (
 -- STUDENT_COHORT
 CREATE TABLE student_cohort (
     cohort_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-
+    
     institution_id INTEGER NOT NULL REFERENCES institution(institution_id),
+    reporting_year_id INTEGER NOT NULL REFERENCES academic_year(year_id),
     cohort_definition VARCHAR(255) NOT NULL,
-    entry_year_id INTEGER NOT NULL REFERENCES academic_year(year_id)
 
+    CONSTRAINT uq_student_cohort
+        UNIQUE (
+            institution_id,
+            reporting_year_id,
+            cohort_definition
+        )
 );
 
 -- EARNINGS_OUTCOME
 CREATE TABLE earnings_outcome (
     cohort_id INTEGER NOT NULL REFERENCES student_cohort(cohort_id),
-    measurement_period INTEGER NOT NULL,
+    measurement_period SMALLINT NOT NULL,
 
-    median_earnings NUMERIC(12,2),
+    median_earnings NUMERIC(12,2) NOT NULL,
 
     PRIMARY KEY (
         cohort_id,
@@ -133,17 +133,24 @@ CREATE TABLE earnings_outcome (
     ),
 
     CONSTRAINT chk_earnings_period
-        CHECK (measurement_period > 0),
+        CHECK (measurement_period IN (6, 8, 10)),
 
     CONSTRAINT chk_median_earnings
-        CHECK (median_earnings IS NULL OR median_earnings >= 0)
+        CHECK (median_earnings >= 0)
 );
 
 -- DEBT_OUTCOME
 CREATE TABLE debt_outcome (
-    cohort_id INTEGER PRIMARY KEY REFERENCES student_cohort(cohort_id),
-    median_debt NUMERIC(12,2),
+    institution_id INTEGER NOT NULL REFERENCES institution(institution_id),
+    year_id INTEGER NOT NULL REFERENCES academic_year(year_id),
+
+    median_debt NUMERIC(12,2) NOT NULL,
+
+    PRIMARY KEY (
+        institution_id,
+        year_id
+    ),
 
     CONSTRAINT chk_median_debt
-        CHECK (median_debt IS NULL OR median_debt >= 0)
+        CHECK (median_debt >= 0)
 );

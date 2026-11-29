@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+{% block title %}Import Scripts{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+
+<style>
+    .code-viewer {
+        overflow: hidden;
+    }
+
+    .code-viewer pre {
+        margin: 0;
+        max-height: 75vh;
+        overflow: auto;
+        font-size: 0.875rem;
+        line-height: 1.6;
+    }
+
+    .code-viewer code {
+        font-family: Consolas, Monaco, 'Courier New', monospace;
+    }
+
+    .code-header,
+    .code-tabs {
+        background-color: #212529;
+    }
+
+    .code-header {
+        color: #212529;
+        padding: 0.65rem 1rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .code-tabs {
+        padding: 0.5rem 1rem 0;
+    }
+
+    .code-tabs .nav-link {
+        background-color: #adb5bd;
+        color: #212529;
+        font-size: 0.8rem;
+    }
+
+    .code-tabs .nav-link.active {
+        color: #adb5bd;
+        border-color: #212529;
+        border-bottom: 0px;
+        background-color: #212529;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm rounded-4 w-100 mb-4">
+    <div class="card-body">
+        <h1 class="h3 fw-bold mb-0">Import Scripts</h1>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">
+    Unable to load source code: {{ error }}
+</div>
+
+{% elif code_files %}
+
+<div class="card shadow-sm rounded-4 code-viewer">
+
+    <!-- File tabs and language -->
+    <div class="code-tabs d-flex justify-content-between align-items-end ps-0 pe-3 pt-0">
+
+        <ul class="nav nav-tabs border-bottom-0"
+            id="codeTabs"
+            role="tablist">
+
+            {% for file in code_files %}
+            <li class="nav-item" role="presentation">
+                <button
+                    class="nav-link {% if loop.first %}active{% endif %}"
+                    id="code-tab-{{ loop.index }}"
+                    data-bs-toggle="tab"
+                    data-bs-target="#code-content-{{ loop.index }}"
+                    type="button"
+                    role="tab"
+                    aria-controls="code-content-{{ loop.index }}"
+                    aria-selected="{{ 'true' if loop.first else 'false' }}">
+                    {{ file.name }}
+                </button>
+            </li>
+            {% endfor %}
+
+        </ul>
+
+        <span class="text-secondary small pb-2">
+            Python
+        </span>
+
+    </div>
+
+    <!-- File contents -->
+    <div class="tab-content">
+
+        {% for file in code_files %}
+        <div
+            class="tab-pane fade {% if loop.first %}show active{% endif %}"
+            id="code-content-{{ loop.index }}"
+            role="tabpanel"
+            aria-labelledby="code-tab-{{ loop.index }}"
+            tabindex="0">
+
+            <pre><code class="language-python">{{ file.content }}</code></pre>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% else %}
+<div class="alert alert-warning">
+    No Python files found.
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+
+<script>
+    // Highlight Python syntax in all tabs.
+    hljs.highlightAll();
+
+    // Update the filename when switching tabs.
+    document.querySelectorAll('#codeTabs button[data-bs-toggle="tab"]')
+        .forEach((tab) => {
+            tab.addEventListener('shown.bs.tab', (event) => {
+                document.getElementById('active-file-name').textContent =
+                    event.target.textContent.trim();
+            });
+        });
+</script>
+{% endblock %}
