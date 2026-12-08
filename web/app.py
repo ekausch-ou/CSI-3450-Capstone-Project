@@ -63,7 +63,7 @@ def dashboard():
 @app.get("/schema")
 def schema():
     init_directory = Path(__file__).resolve().parent.parent / "init"
-    filenames = ["01_tables.sql", "02_indexes.sql"]
+    filenames = ["01_tables.sql", "02_indexes.sql", "03_views.sql", "04_queries.sql"]
     sql_files = []
 
     for filename in filenames:

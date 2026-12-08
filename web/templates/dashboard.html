@@ -18,8 +18,15 @@
     <div class="col-12">
         <div class="card shadow-sm rounded-4 h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-start align-items-start gap-3">
-                    <h2 class="h5 fw-bold mb-2">ER Diagram</h2>
+                <h2 class="h5 fw-bold mb-3">ER Diagram</h2>
+
+                <div class="text-center">
+                    <img
+                        src="{{ url_for('static', filename='ER.svg') }}"
+                        alt="Database Entity Relationship Diagram"
+                        class="img-fluid"
+                        style="width: 100%; height: auto;"
+                    >
                 </div>
             </div>
         </div>
@@ -144,16 +151,6 @@
     <div class="col-12">
         <div class="card shadow-sm rounded-4 h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-start align-items-start gap-3">
-                    <h2 class="h5 fw-bold mb-2">Institutional Measures vs. Cohort Outcomes</h2>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-12">
-        <div class="card shadow-sm rounded-4 h-100">
-            <div class="card-body">
                 <h2 class="h5 fw-bold mb-2">Missing or Suppressed Values</h2>
 
                 <div class="list-group list-group-flush">
@@ -263,9 +260,88 @@
     <div class="col-12">
         <div class="card shadow-sm rounded-4 h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-start align-items-start gap-3">
-                    <h2 class="h5 fw-bold mb-2">SQL Queries</h2>
+                <h2 class="h5 fw-bold mb-2">SQL Queries</h2>
+                <p class="text-muted mb-3">
+                    The following queries demonstrate database retrieval, aggregation,
+                    filtering, grouping, sorting, and subqueries across institutional data.
+                </p>
+
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q1: Student Cohorts</span>
+                        <span class="text-muted">
+                            · Retrieves student cohorts for institutions during the 2020 academic year using JOIN operations.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q2: Total Enrollment by State</span>
+                        <span class="text-muted">
+                            · Calculates total student enrollment for each state using SUM and GROUP BY.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q3: Institutions with Low Median Debt</span>
+                        <span class="text-muted">
+                            · Finds institutions with median student debt below $30,000 in 2016 using conditional filtering.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q4: Institutions Operating in 2000</span>
+                        <span class="text-muted">
+                            · Identifies institutions with enrollment records during an academic year that includes 2000.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q5: Highest Enrollment Institutions</span>
+                        <span class="text-muted">
+                            · Ranks institutions by total enrollment and returns the top 10 using ORDER BY and LIMIT.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q6: Michigan Completion Rates</span>
+                        <span class="text-muted">
+                            · Retrieves average completion rates for Michigan institutions using the institutional comparison view.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q7: Average Tuition by State</span>
+                        <span class="text-muted">
+                            · Calculates and ranks states by their average reported tuition using AVG and ORDER BY.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q8: Completion Rates by Academic Year</span>
+                        <span class="text-muted">
+                            · Calculates average institutional completion rates for each academic year.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q9: States with High Enrollment</span>
+                        <span class="text-muted">
+                            · Identifies states with more than 10,000 total enrolled students in 2001 using GROUP BY and HAVING.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Q10: Above-Average Completion Rates</span>
+                        <span class="text-muted">
+                            · Finds institutions with completion rates exceeding the overall database average using a subquery.
+                        </span>
+                    </div>
                 </div>
+
+                <a class="btn btn-sm btn-outline-primary mt-3"
+                href="{{ url_for('schema', s='04_queries.sql') }}">
+                    View SQL Queries
+                </a>
             </div>
         </div>
     </div>
@@ -273,9 +349,52 @@
     <div class="col-12">
         <div class="card shadow-sm rounded-4 h-100">
             <div class="card-body">
-                <div class="d-flex justify-content-start align-items-start gap-3">
-                    <h2 class="h5 fw-bold mb-2">Institutional Comparison Views</h2>
+                <h2 class="h5 fw-bold mb-2">Institutional Comparison Views</h2>
+                <p class="text-muted mb-3">
+                    The compare_institutions view combines institutional information and values from multiple tables into a single view.
+                </p>
+
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Institutional Information</span>
+                        <span class="text-muted">
+                            · Institution name, control type, and state.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Enrollment and Tuition</span>
+                        <span class="text-muted">
+                            · Total enrollment and total tuition for each institution.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Completion Rates</span>
+                        <span class="text-muted">
+                            · The average completion rates.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Student Cohorts and Earnings</span>
+                        <span class="text-muted">
+                            · Student cohorts and average median earnings across cohorts.
+                        </span>
+                    </div>
+
+                    <div class="list-group-item px-0">
+                        <span class="fw-semibold">Student Debt</span>
+                        <span class="text-muted">
+                            · Average student debt across institutions.
+                        </span>
+                    </div>
                 </div>
+
+                <a class="btn btn-sm btn-outline-primary mt-3"
+                href="{{ url_for('schema', s='03_views.sql') }}">
+                    View SQL Views
+                </a>
             </div>
         </div>
     </div>
