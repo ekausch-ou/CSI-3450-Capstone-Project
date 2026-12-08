@@ -1,8 +1,8 @@
 import re
-from pathlib import Path
-
 import pandas as pd
 import psycopg2
+
+from pathlib import Path
 
 from const import (
     DB_CONFIG, SOURCE_COLS, NA_VALUES, CONTROL_MAP, EARNINGS_PERIODS,
@@ -61,6 +61,8 @@ def read_source(files):
 # ======================================================================
 # STATE
 # ======================================================================
+# SELECT state_id, state_code FROM state;
+
 def _state_ids(cur):
     cur.execute("SELECT state_id, state_code FROM state")
     rows = cur.fetchall()
@@ -75,6 +77,13 @@ def _state_ids(cur):
 # ======================================================================
 # ACADEMIC_YEAR
 # ======================================================================
+# INSERT academic years into the database the SELECT to return the required IDs
+#
+# INSERT INTO academic_year (start_year, end_year) VALUES (%s, %s)
+# ON CONFLICT DO NOTHING;
+#
+# SELECT year_id, start_year FROM academic_year;
+
 def _load_academic_year(cur, raw):
     years = sorted(int(y) for y in raw["start_year"].unique())
     df = pd.DataFrame({"start_year": years, "end_year": [y + 1 for y in years]})
@@ -96,6 +105,9 @@ def _load_academic_year(cur, raw):
 # ======================================================================
 # INSTITUTION
 # ======================================================================
+# INSERT INTO institution (institution_id, name, control_type, state_id) VALUES (%s, %s, %s, %s)
+# ON CONFLICT (institution_id) DO NOTHING;
+
 def _load_institution(cur, raw, state_ids):
     valid_control = raw["CONTROL"].isin(CONTROL_MAP)
     valid_name = raw["INSTNM"].notna()
@@ -122,6 +134,9 @@ def _load_institution(cur, raw, state_ids):
 # ======================================================================
 # ENROLLMENT
 # ======================================================================
+# INSERT INTO enrollment (institution_id, year_id, enrollment_count) VALUES (%s, %s, %s)
+# ON CONFLICT DO NOTHING;
+
 def _load_enrollment(cur, raw, valid_inst, year_ids):
     df = raw[raw["UNITID"].isin(valid_inst) & raw["UGDS"].notna() & (raw["UGDS"] >= 0)]
 
@@ -141,6 +156,9 @@ def _load_enrollment(cur, raw, valid_inst, year_ids):
 # ======================================================================
 # TUITION_RECORD
 # ======================================================================
+# INSERT INTO tuition_record (institution_id, year_id, residency_category, tuition_amount) 
+# VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING;
+
 def _load_tuition(cur, raw, valid_inst, year_ids):
     df = raw[raw["UNITID"].isin(valid_inst)]
     pub = df[df["CONTROL"] == 1]
@@ -179,6 +197,9 @@ def _load_tuition(cur, raw, valid_inst, year_ids):
 # ======================================================================
 # COMPLETION_RECORD
 # ======================================================================
+# INSERT INTO completion_record (institution_id, year_id, cohort_definition, completion_rate)
+# VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING;
+
 def _load_completion(cur, raw, valid_inst, year_ids):
     df = raw[raw["UNITID"].isin(valid_inst)]
     frames = []
@@ -206,6 +227,15 @@ def _load_completion(cur, raw, valid_inst, year_ids):
 # ======================================================================
 # STUDENT_COHORT
 # ======================================================================
+# INSERT student cohort then SELECT the cohorts and return their IDs
+#
+# INSERT INTO student_cohort (institution_id, reporting_year_id, cohort_definition)
+# VALUES (%s, %s, %s) ON CONFLICT DO NOTHING;
+#
+# SELECT institution_id, reporting_year_id, cohort_id
+# FROM student_cohort
+# WHERE cohort_definition = %s;
+
 def _load_student_cohort(cur, raw, valid_inst, year_ids):
     df = raw[
         raw["UNITID"].isin(valid_inst) & raw[list(EARNINGS_PERIODS)].notna().any(axis=1)
@@ -245,6 +275,9 @@ def _attach_cohort_id(df, year_ids, cohort_ids):
 # ======================================================================
 # EARNINGS_OUTCOME
 # ======================================================================
+# INSERT INTO earnings_outcome (cohort_id, measurement_period, median_earnings)
+# VALUES (%s, %s, %s) ON CONFLICT DO NOTHING;
+
 def _load_earnings(cur, raw, valid_inst, year_ids, cohort_ids):
     df = raw[raw["UNITID"].isin(valid_inst)].copy()
     df["cohort_id"] = _attach_cohort_id(df, year_ids, cohort_ids)
@@ -273,6 +306,9 @@ def _load_earnings(cur, raw, valid_inst, year_ids, cohort_ids):
 # ======================================================================
 # DEBT_OUTCOME
 # ======================================================================
+# INSERT INTO debt_outcome (institution_id, year_id, median_debt) VALUES (%s, %s, %s) 
+# ON CONFLICT DO NOTHING;
+
 def _load_debt(cur, raw, valid_inst, year_ids):
     df = raw[raw["UNITID"].isin(valid_inst)].copy()
     frames = []
@@ -299,12 +335,13 @@ def _load_debt(cur, raw, valid_inst, year_ids):
 # ======================================================================
 # WEB APP FUNCTIONS
 # ======================================================================
+# TRUNCATE debt_outcome, earnings_outcome, student_cohort, completion_record, tuition_record, enrollment, institution, academic_year
+# RESTART IDENTITY CASCADE;
 def _truncate(cur):
     cur.execute(
         "TRUNCATE debt_outcome, earnings_outcome, student_cohort, completion_record, tuition_record, enrollment, institution, academic_year "
         "RESTART IDENTITY CASCADE"
         )
-
 
 def import_scorecard(paths, truncate=False):
     files = [Path(path) for path in paths]
@@ -339,7 +376,8 @@ def import_scorecard(paths, truncate=False):
 
     return table_counts()
 
-
+# Get all table counts in DB
+# SELECT count(*) FROM {t}; 
 def table_counts():
     conn = connect()
 
