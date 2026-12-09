@@ -1,12 +1,13 @@
 # College Performance and Student Outcomes Database
-
 PostgreSQL database for storing and analyzing college enrollment, tuition, completion rates, student debt, and graduate earnings.
 
-## Getting Started
+The data source is the [U.S. Department of Education College Scorecard](https://catalog.data.gov/dataset/college-scorecard).
 
-### Prerequisites
+## Prerequisites
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+
+## Getting Started
 
 ### 1. Clone the repository
 
@@ -15,39 +16,40 @@ git clone https://github.com/ekausch-ou/CSI-3450-Capstone-Project.git
 cd CSI-3450-Capstone-Project
 ```
 
-### 2. Start Docker containers
+### 2. Start the application
 
 ```bash
-docker compose up -d
+docker compose up --build -d
 ```
 
-### 3. Access pgAdmin
+Docker starts PostgreSQL, pgAdmin, and the Flask application. On startup, the database initialization scripts create the schema and the application inserts the U.S. states and territories.
 
-Open [http://localhost:5050](http://localhost:5050).
+### 3. Open the applications
 
-Login credentials:
-
-- **Email:** ekausch@oakland.edu
-- **Password:** CSI-3450
-
-The PostgreSQL server is automatically registered as **College Scorecard**, password is the same.
-
-### 4. Access the Flask app
-
-Open [http://localhost:5000](http://localhost:5000).
-
-## Database Overview
-
-The database consists of the following relational tables:
-
-| Table | Description |
+| Application | URL |
 |---|---|
-| `state` | U.S. state information |
-| `institution` | College and University information |
-| `academic_year` | Academic reporting periods |
-| `enrollment` | Historical enrollment counts |
-| `tuition_record` | Tuition by institution, year, and residency |
-| `completion_record` | Institutional completion rates |
-| `student_cohort` | Student cohorts associated with institutions |
-| `earnings_outcome` | Post-graduation median earnings |
-| `debt_outcome` | Median student debt |
+| Web Application | <http://localhost:5000> |
+| pgAdmin | <http://localhost:5050> |
+
+## Credentials
+
+### pgAdmin
+
+- Email: `admin@example.com`
+- Password: `CSI-3450`
+
+### PostgreSQL
+
+The PostgreSQL server is automatically registered in pgAdmin as **College Scorecard**.
+
+- Database: `college_scorecard`
+- User: `postgres`
+- Password: `CSI-3450`
+
+## Team
+
+**Group B**
+
+- Eric Kausch
+- Renee Murray
+- Nicholas Perron

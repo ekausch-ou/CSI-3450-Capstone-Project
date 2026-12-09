@@ -13,7 +13,7 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024**3
 app.config["SECRET_KEY"] = 'os.environ["SECRET_KEY"]'
 
-PGADMIN_HOST = os.getenv("PGADMIN_HOST", "https://pgadmin.erickausch.com")
+PGADMIN_HOST = os.getenv("PGADMIN_HOST", "http://localhost:5050")
 
 @app.context_processor
 def inject_db_label():
